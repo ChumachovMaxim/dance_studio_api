@@ -1528,6 +1528,44 @@ async function renderAdminBackup() {
 // Хранилище выбранного файла (не зависит от DOM)
 let _restoreFile = null;
 
+async function createBackup() {
+  const btn      = document.getElementById('btn-backup');
+  const progress = document.getElementById('backup-progress');
+  if (!btn) return;
+  btn.disabled = true;
+  if (progress) progress.style.display = 'block';
+
+  try {
+    const res = await fetch('/api/backup/download', {
+      headers: { 'Authorization': 'Bearer ' + getToken() }
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(err.detail || res.statusText);
+    }
+    const blob = await res.blob();
+    const cd   = res.headers.get('Content-Disposition') || '';
+    const match = cd.match(/filename="([^"]+)"/);
+    const filename = match ? match[1] : 'backup.sql.gz';
+
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+
+    showToast('Бэкап создан и скачан: ' + filename);
+    loadBackupList();
+  } catch(e) {
+    showToast(e.message, false);
+  } finally {
+    btn.disabled = false;
+    if (progress) progress.style.display = 'none';
+  }
+}
+
 function handleDrop(event) {
   event.preventDefault();
   const zone = document.getElementById('drop-zone');
