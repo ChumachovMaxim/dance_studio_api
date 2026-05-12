@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dance Studio — Дашборд{% endblock %}
+
+{% block body %}
+<div class="flex h-screen overflow-hidden" style="background:#0d0d14;">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+  <aside class="w-72 flex-shrink-0 flex flex-col"
+         style="background:#111118;border-right:1px solid rgba(255,255,255,.07);">
+
+    <!-- Brand -->
+    <div class="flex items-center gap-3 px-6 py-6"
+         style="border-bottom:1px solid rgba(255,255,255,.07);">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+           style="background:linear-gradient(135deg,#7c3aed,#6d28d9);box-shadow:0 4px 14px rgba(109,40,217,.4);">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-bold text-white" style="font-size:15px;letter-spacing:-.01em;">Dance Studio</div>
+        <div id="sidebar-role" class="text-xs font-medium" style="color:#7c3aed;margin-top:1px;"></div>
+      </div>
+    </div>
+
+    <!-- Nav label -->
+    <div class="px-6 pt-6 pb-2">
+      <span class="text-xs font-bold tracking-widest" style="color:#374151;text-transform:uppercase;">Меню</span>
+    </div>
+
+    <!-- Nav links -->
+    <nav id="sidebar-nav" class="flex-1 px-3 pb-4 overflow-y-auto" style="gap:2px;display:flex;flex-direction:column;"></nav>
+
+    <!-- User block -->
+    <div class="px-4 py-4" style="border-top:1px solid rgba(255,255,255,.07);">
+      <div class="flex items-center gap-3 px-3 py-3 rounded-xl"
+           style="background:rgba(255,255,255,.04);">
+        <div id="avatar"
+             class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
+             style="background:linear-gradient(135deg,#7c3aed,#a78bfa);">?</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-semibold text-white truncate" id="sidebar-login">—</div>
+          <div class="text-xs" style="color:#4b5563;" id="sidebar-uid"></div>
+        </div>
+        <button onclick="logout()" title="Выйти"
+                style="color:#4b5563;background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;transition:color .15s;"
+                onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#4b5563'">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ────────────────────────────────────────────────────────────── -->
+  <main class="flex-1 overflow-y-auto flex flex-col">
+
+    <!-- Topbar -->
+    <header class="flex-shrink-0 flex items-center justify-between px-10 py-5"
+            style="border-bottom:1px solid rgba(255,255,255,.06);
+                   background:rgba(13,13,20,.8);backdrop-filter:blur(12px);
+                   position:sticky;top:0;z-index:10;">
+      <div>
+        <h1 id="page-title" class="font-bold text-white" style="font-size:20px;letter-spacing:-.02em;">Дашборд</h1>
+        <p id="page-sub" class="text-xs mt-0.5" style="color:#4b5563;"></p>
+      </div>
+      <a href="/docs" target="_blank"
+         style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#4b5563;
+                text-decoration:none;padding:7px 14px;border-radius:8px;
+                border:1px solid rgba(255,255,255,.07);transition:all .15s;"
+         onmouseover="this.style.color='#a78bfa';this.style.borderColor='rgba(124,58,237,.4)'"
+         onmouseout="this.style.color='#4b5563';this.style.borderColor='rgba(255,255,255,.07)'">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+        </svg>
+        Swagger API
+      </a>
+    </header>
+
+    <!-- Content -->
+    <div id="content" class="flex-1 p-10 fade-in"></div>
+  </main>
+</div>
+
+<!-- ── Modal ─────────────────────────────────────────────────────────────── -->
+<div id="modal-overlay"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center p-6"
+     style="background:rgba(0,0,0,.7);backdrop-filter:blur(6px);"
+     onclick="closeModal(event)">
+  <div id="modal-box"
+       class="w-full max-w-lg rounded-2xl fade-in"
+       style="background:#16161f;border:1px solid rgba(255,255,255,.1);
+              box-shadow:0 24px 80px rgba(0,0,0,.6);"
+       onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between px-7 py-5"
+         style="border-bottom:1px solid rgba(255,255,255,.07);">
+      <h3 id="modal-title" class="font-bold text-white" style="font-size:17px;"></h3>
+      <button onclick="closeModal()"
+              style="color:#4b5563;background:none;border:none;cursor:pointer;
+                     padding:4px;border-radius:6px;transition:color .15s;"
+              onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#4b5563'">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div id="modal-body" class="px-7 py-6 max-h-[70vh] overflow-y-auto"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

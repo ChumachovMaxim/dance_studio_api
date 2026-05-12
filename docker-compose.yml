@@ -1,0 +1,49 @@
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: dance_studio_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: dance_studio
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"          # доступ с хоста для psql / pgAdmin
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dance_studio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ── FastAPI application ─────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: dance_studio_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:password@db:5432/dance_studio
+      SECRET_KEY: super-secret-key-change-me-in-production-32chars
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+      SEED_DB: "true"          # ← поменяй на "false" после первого запуска
+    ports:
+      - "8000:8000"
+    volumes:
+      # Hot-reload в dev-режиме: монтируем исходники
+      - .:/app
+    # Для production убери volumes и используй образ как есть
+
+volumes:
+  postgres_data:
+    driver: local
